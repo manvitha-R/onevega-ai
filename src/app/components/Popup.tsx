@@ -36,7 +36,10 @@ const Popup: React.FC<PopupProps> = ({
   onSubmit,
   refreshNavItems
 }) => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL; 
+  const EXCEL_API_KEY = process.env.NEXT_PUBLIC_API_KEY || '';
+
+
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(boardName || '');
@@ -68,8 +71,8 @@ const Popup: React.FC<PopupProps> = ({
   
       const isEditMode = !!boardId;
       const url = isEditMode
-        ? `${process.env.NEXT_PUBLIC_API_URL}/main-boards/boards/${boardId}?user_id=${userId}`
-        : `${process.env.NEXT_PUBLIC_API_URL}/main-boards/boards/?user_id=${userId}`;
+        ? `${API_BASE_URL}/main-boards/boards/${boardId}?user_id=${userId}`
+        : `${API_BASE_URL}/main-boards/boards/?user_id=${userId}`;
   
       const requestBody = {
         main_board_id: parseInt(mainBoardId),
@@ -132,9 +135,9 @@ const Popup: React.FC<PopupProps> = ({
   return (
     <div className="p-4">
       <ToastContainer position="top-right" autoClose={3000} />
-      <h4 className="text-lg font-semibold mb-4">
+      <h2 className="text-2xl font-bold mb-6 text-gray-900">
         {boardId ? 'Edit Board Name' : 'Create Board Name'}
-      </h4>
+      </h2>
       <textarea
         placeholder="Enter Board Name"
         value={name}

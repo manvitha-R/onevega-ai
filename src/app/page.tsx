@@ -1,6 +1,7 @@
 "use client";
 
 import Login from "./Login/page";
+import './i18n';
 
 
 
@@ -9,6 +10,7 @@ import Login from "./Login/page";
 export default function Home() {
   return (
     <div>
+
       <Login />
       <link
         rel="stylesheet"

@@ -6,6 +6,7 @@ import ClientLayout from './ClientLayout';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
+   viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
   title: 'OneVega',
   description: 'OneVega AI Platform',
 };
@@ -18,7 +19,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
+        
         <ClientLayout>{children}</ClientLayout>
+           {/* <Layout>{children}</Layout> */}
       </body>
     </html>
   );

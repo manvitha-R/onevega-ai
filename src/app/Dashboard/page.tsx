@@ -1,87 +1,44 @@
 "use client"
 import { useState, useRef, useEffect } from "react";
 import React from 'react';
-import { Settings, User } from 'lucide-react';
-import { LineChart, Legend, Line, BarChart, Bar, PieChart, Pie, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { data } from "autoprefixer";
-
-// const lineChartData = [
-//   { month: 'Jan', users: 4000, sessions: 2400 },
-//   { month: 'Feb', users: 3000, sessions: 1398 },
-//   { month: 'Mar', users: 2000, sessions: 9800 },
-//   { month: 'Apr', users: 2780, sessions: 3908 },
-//   { month: 'May', users: 1890, sessions: 4800 },
-//   { month: 'Jun', users: 2390, sessions: 3800 }
-// ];
-
-// const barChartData = [
-//   { quarter: 'Mobile', sales: 3000 },
-//   { quarter: 'Desktop', sales: 2800 },
-//   { quarter: 'Tablet', sales: 2000 },
-//   { quarter: 'Other', sales: 1500 }
-// ];
-
-// const pieChartData = [
-//   { name: 'Direct', value: 400 },
-//   { name: 'Email', value: 300 },
-//   { name: 'Social', value: 200 },
-//   { name: 'Internet', value: 100 }
-// ];
-
-// const COLORS = ['#000033', '#000080', '#0000b3', '#0000e6'];
-
-
-// const UserProfile = ({ loggedInUserName, loggedInUserId , loggedInUserRole, loggedInUserEmail}) => {
-//   const [isOpen, setIsOpen] = useState(false);
-//   const dropdownRef = useRef<HTMLDivElement>(null);
-
-//   // Toggle dropdown on user icon click
-//   const handleToggle = () => {
-//     setIsOpen((prev) => !prev);
-//   };
-
-//   // Close dropdown when clicking outside
-//   useEffect(() => {
-//     const handleClickOutside = (event: { target: any; }) => {
-//       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-//         setIsOpen(false);
-//       }
-//     };
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => {
-//       document.removeEventListener("mousedown", handleClickOutside);
-//     };
-//   }, []);
-
-// const loggedInUserName = localStorage.getItem('loggedInUserName');
+import { usePathname } from "next/navigation";
 
 export default function Page() {
-
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const [isMobile, setIsMobile] = useState(false);
 
-  // Fetch user details from localStorage (Replace this with API call if needed)
-  const [user, setUser] = useState({
+  const [, setUser] = useState({
     name: "",
     email: "",
     id: "",
     role: "",
   });
 
+  // Check for mobile on mount and resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
 
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
 
-    // Fetch user details from localStorage inside useEffect
-    useEffect(() => {
-     
-        setUser({
-          name: localStorage.getItem("loggedInUserName") || "",
-          email: localStorage.getItem("loggedInUserEmail") || "",
-          id: localStorage.getItem("loggedInUserId") || "",
-          role: localStorage.getItem("loggedInUserRole") || "",
-        });
- 
-    }, []);
-
+  // Fetch user details from localStorage inside useEffect
+  useEffect(() => {
+    setUser({
+      name: localStorage.getItem("loggedInUserName") || "",
+      email: localStorage.getItem("loggedInUserEmail") || "",
+      id: localStorage.getItem("loggedInUserId") || "",
+      role: localStorage.getItem("loggedInUserRole") || "",
+    });
+  }, []);
 
   // Toggle dropdown visibility
   const toggleDropdown = () => {
@@ -102,183 +59,278 @@ export default function Page() {
     };
   }, []);
 
-
-
   return (
+    <>
     <div className="flex h-screen bg-gray-100">
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="bg-white border-b p-4 flex justify-between items-center shadow-md">
-          <h1 className="text-xl font-semibold">Analysis Board</h1>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 cursor-pointer"
-              onClick={toggleDropdown}>
-              <User className="text-black w-5 h-5" /> {/* User icon */}
-              <span className="text-black">{user.name || "Guest"}</span> {/* User email */}
+        {/* Mobile Header Spacer */}
+        {isMobile && <div className="h-16"></div>}
+        
+        <header className={`bg-white border-b p-4 shadow-md ${isMobile ? 'fixed top-0 left-0 right-0 z-30' : ''}`}>
+          <div className={`flex justify-between items-center ${isMobile ? 'w-full' : 'max-w-screen-xl mx-auto'}`}>
+            {/* Mobile Menu Button Placeholder - You can add actual menu functionality here */}
+            {isMobile && (
+              <div className="w-8"></div> // Spacer for mobile layout balance
+            )}
+
+            {/* Right-aligned dropdown showing current screen */}
+            <div className="relative ml-auto">
+              <button
+                onClick={toggleDropdown}
+                className={`flex items-center gap-2 text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-md transition-colors ${
+                  isMobile ? 'text-xs' : 'text-sm'
+                }`}
+              >
+                <span className="font-medium">
+                  {pathname === '/Dashboard' ? 'Consultant Role' :
+                    pathname === '/CXO' ? 'CXO Role' : 'Select Screen'}
+                </span>
+                <svg
+                  className={`transition-transform ${showDropdown ? 'rotate-180' : ''} ${
+                    isMobile ? 'w-3 h-3' : 'w-4 h-4'
+                  }`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Dropdown Menu */}
+              {showDropdown && (
+                <div
+                  ref={dropdownRef}
+                  className={`absolute right-0 mt-2 bg-white border rounded-lg shadow-lg py-1 z-50 ${
+                    isMobile ? 'w-40' : 'w-48'
+                  }`}
+                >
+                  <a
+                    href="/Dashboard"
+                    className={`block px-4 py-2 ${
+                      isMobile ? 'text-xs' : 'text-sm'
+                    } ${
+                      pathname === '/Dashboard' 
+                        ? 'bg-blue-50 text-blue-700' 
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    Consultant Role
+                  </a>
+                  <a
+                    href="/CXO"
+                    className={`block px-4 py-2 ${
+                      isMobile ? 'text-xs' : 'text-sm'
+                    } ${
+                      pathname === '/CXO' 
+                        ? 'bg-blue-50 text-blue-700' 
+                        : 'text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    CXO Role
+                  </a>
+                </div>
+              )}
             </div>
-
-
-            
-            <Settings className="text-gray-900 w-5 h-5" /> {/* Settings icon */}
           </div>
-
-          {/* Dropdown Menu */}
-          {showDropdown && (
-            <div
-              ref={dropdownRef}
-             className="absolute right-0 top-16 w-88 bg-white border rounded-lg shadow-lg p-4 text-sm z-50"
-            >
-              <p className="font-semibold text-gray-700">User Info</p>
-              <hr className="my-2" />
-              <p>Name: {user.name || "N/A"}</p>
-              <p>Email: {user.email || "N/A"}</p>
-              <p>ID: {user.id || "N/A"}</p>
-              <p>Role: {user.role || "N/A"}</p>
-            </div>
-          )}
-
-
         </header>
 
-        <main className="p-6 flex-1 bg-gray-200 overflow-y-auto flex flex-col">
+        <main className={`flex-1 bg-gray-200 overflow-y-auto flex flex-col ${
+          isMobile ? 'p-3' : 'p-6'
+        }`}>
           {/* Top Section - Data Management, Prompt Repository, Settings */}
-          <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className={`grid gap-4 mb-6 ${
+            isMobile ? 'grid-cols-1' : 'grid-cols-3'
+          }`}>
             {/* Data Management */}
-            <div className="container bg-white p-4 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-              <h3 className="flex items-center text-sm font-semibold mb-3">
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`flex items-center font-semibold mb-3 ${
+                isMobile ? 'text-sm' : 'text-base'
+              }`}>
                 <span className="mr-2">📊</span> Data Management
               </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Configure Sources</div>
-                <div className="text-blue-600">Upload Data</div>
+              <div className={`space-y-2 ${
+                isMobile ? 'text-xs' : 'text-sm'
+              }`}>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Configure Sources
+                </div>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Upload Data
+                </div>
+                {isMobile && (
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    Data Sources
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Prompt Repository */}
-            <div className="container bg-white p-4 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-              <h3 className="flex items-center text-sm font-semibold mb-3">
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`flex items-center font-semibold mb-3 ${
+                isMobile ? 'text-sm' : 'text-base'
+              }`}>
                 <span className="mr-2">📝</span> Prompt Repository
               </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Saved Prompts</div>
-                <div className="text-blue-600">Templates</div>
+              <div className={`space-y-2 ${
+                isMobile ? 'text-xs' : 'text-sm'
+              }`}>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Saved Prompts
+                </div>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Templates
+                </div>
+                {isMobile && (
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    Prompt History
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Settings */}
-            <div className="container bg-white p-4 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-              <h3 className="flex items-center text-sm font-semibold mb-3">
-                <span className="mr-2">⚙️</span> Settings
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`flex items-center font-semibold mb-3 ${
+                isMobile ? 'text-sm' : 'text-base'
+              }`}>
+                <span className="mr-2">⚙</span> Settings
               </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Board Settings</div>
-                <div className="text-blue-600">Permissions</div>
+              <div className={`space-y-2 ${
+                isMobile ? 'text-xs' : 'text-sm'
+              }`}>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Board Settings
+                </div>
+                <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                  Permissions
+                </div>
+                {isMobile && (
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    User Settings
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
           {/* Bottom Section - Visualization Area */}
-          <div className="grid grid-cols-3 gap-6">
-            {/* Revenue Over Time */}
-            {/* <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-              <h3 className="text-lg font-semibold mb-4">Revenue Over Quarters</h3>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={lineChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="users" stroke="#94b8b8" strokeWidth={2} />
-                    <Line type="monotone" dataKey="sessions" stroke="#000000" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
+          <div className={`grid gap-4 ${
+            isMobile ? 'grid-cols-1' : 'grid-cols-3'
+          }`}>
+            {/* Revenue Over Time - Placeholder */}
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`font-semibold mb-4 ${
+                isMobile ? 'text-base' : 'text-lg'
+              }`}>
+                Revenue Over Time
+              </h3>
+              <div className={`bg-gray-100 rounded-lg flex items-center justify-center ${
+                isMobile ? 'h-40' : 'h-64'
+              }`}>
+                <div className="text-gray-500 text-center">
+                  <div className="text-2xl mb-2">📈</div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    Chart Visualization
+                  </div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    {isMobile ? 'Tap to expand' : 'Hover for details'}
+                  </div>
+                </div>
               </div>
-            </div> */}
+            </div>
 
-            {/* Sales by Quarter */}
-            {/* <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl ">
-              <h3 className="text-lg font-semibold mb-4">Sales By Quarter</h3>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={barChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="quarter" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="sales" fill="#1a1aff" />
-                  </BarChart>
-                </ResponsiveContainer>
+            {/* Sales by Quarter - Placeholder */}
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`font-semibold mb-4 ${
+                isMobile ? 'text-base' : 'text-lg'
+              }`}>
+                Sales Analytics
+              </h3>
+              <div className={`bg-gray-100 rounded-lg flex items-center justify-center ${
+                isMobile ? 'h-40' : 'h-64'
+              }`}>
+                <div className="text-gray-500 text-center">
+                  <div className="text-2xl mb-2">📊</div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    Sales Data
+                  </div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    {isMobile ? 'Tap to expand' : 'Hover for details'}
+                  </div>
+                </div>
               </div>
-            </div> */}
+            </div>
 
-            {/* Traffic Sources */}
-            {/* <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-              <h3 className="text-lg font-semibold mb-4">Traffic Sources</h3>
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={pieChartData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} fill="#8884d8" paddingAngle={5} dataKey="value">
-                      {pieChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+            {/* Traffic Sources - Placeholder */}
+            <div className="bg-white p-4 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
+              <h3 className={`font-semibold mb-4 ${
+                isMobile ? 'text-base' : 'text-lg'
+              }`}>
+                Performance Metrics
+              </h3>
+              <div className={`bg-gray-100 rounded-lg flex items-center justify-center ${
+                isMobile ? 'h-40' : 'h-64'
+              }`}>
+                <div className="text-gray-500 text-center">
+                  <div className="text-2xl mb-2">🎯</div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    KPI Dashboard
+                  </div>
+                  <div className={isMobile ? 'text-xs' : 'text-sm'}>
+                    {isMobile ? 'Tap to expand' : 'Hover for details'}
+                  </div>
+                </div>
               </div>
-            </div> */}
+            </div>
           </div>
+
+          {/* Additional Mobile-only Section */}
+          {isMobile && (
+            <div className="mt-6 grid grid-cols-2 gap-4">
+              {/* Quick Actions */}
+              <div className="bg-white p-4 border rounded-lg shadow-lg">
+                <h3 className="flex items-center text-sm font-semibold mb-3">
+                  <span className="mr-2">🚀</span> Quick Actions
+                </h3>
+                <div className="space-y-2 text-xs">
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    New Analysis
+                  </div>
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    Recent Files
+                  </div>
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    Export Data
+                  </div>
+                </div>
+              </div>
+
+              {/* Notifications */}
+              <div className="bg-white p-4 border rounded-lg shadow-lg">
+                <h3 className="flex items-center text-sm font-semibold mb-3">
+                  <span className="mr-2">🔔</span> Updates
+                </h3>
+                <div className="space-y-2 text-xs">
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    System Alerts
+                  </div>
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    New Features
+                  </div>
+                  <div className="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                    Maintenance
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </main>
-
       </div>
-
-      {/* Right Sidebar */}
-      {/* <div className="w-80 bg-white border-l shadow">
-        <div className="p-6 space-y-6">
-         
-          <div className="container bg-gray-200 p-4 w-70 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-            <div>
-              <h3 className="flex items-center text-sm font-semibold mb-3">
-                <span className="mr-2">📊</span>
-                Data Management
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Configure Sources</div>
-                <div className="text-blue-600">Upload Data</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="container p-4 bg-gray-200 w-70 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-            <div>
-              <h3 className="flex items-center text-sm font-semibold mb-3">
-                <span className="mr-2">📝</span>
-                Prompt Repository
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Saved Prompts</div>
-                <div className="text-blue-600">Templates</div>
-              </div>
-            </div>
-          </div>
-
-          
-          <div className="container p-4 bg-gray-200 w-70 h-44 border rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-            <div>
-              <h3 className="flex items-center text-sm font-semibold mb-3">
-                <span className="mr-2">⚙️</span>
-                Settings
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div className="text-blue-600">Board Settings</div>
-                <div className="text-blue-600">Permissions</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
-    </div>
-  );
+    </div>
+ </>
+  );
 }
